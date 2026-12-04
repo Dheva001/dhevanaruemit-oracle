@@ -160,6 +160,37 @@
     </div>
   </div>
 
+  <!-- Modal ดูรายละเอียดประวัติย้อนหลัง -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4">
+    <div class="glass-panel gold-border rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-amber-500/25 pb-3">
+        <div class="space-y-1">
+          <div id="histModalDate" class="text-xs text-purple-300/75"></div>
+          <h3 id="histModalQuestion" class="font-bold text-amber-300 text-base sm:text-lg leading-snug"></h3>
+        </div>
+        <button type="button" id="btnCloseHistTop" class="text-slate-400 hover:text-white text-2xl leading-none px-1">×</button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <div class="text-xs font-semibold text-amber-200 mb-2">🌟 ไพ่ที่เปิดได้ในรอบนี้</div>
+          <div id="histModalCards" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-amber-200 mb-1.5">📜 คำพยากรณ์</div>
+          <div id="histModalProphecy" class="rounded-xl bg-slate-950/90 border border-purple-500/30 p-3.5 text-xs sm:text-sm text-purple-100 leading-relaxed whitespace-pre-line"></div>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <button type="button" id="btnCopyHistProphecy" class="px-3.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 text-xs font-semibold">
+            📋 คัดลอกคำทำนาย
+          </button>
+          <button type="button" id="btnCloseHistBottom" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">
+            ปิดหน้าต่าง
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- แถบนำทางด้านล่าง -->
   <nav class="fixed bottom-0 inset-x-0 z-40 glass-panel border-t border-amber-500/25 px-2 py-1.5">
     <div class="max-w-xl mx-auto grid grid-cols-2 gap-1">
@@ -490,17 +521,61 @@
         list.innerHTML = '<div class="text-center py-8 text-purple-300/60 text-sm">ยังไม่มีประวัติการเปิดไพ่</div>';
         return;
       }
-      list.innerHTML = state.history.map((item, hIdx) => `
-        <div class="rounded-xl bg-slate-950/80 border border-purple-500/30 p-3.5 space-y-2">
-          <div class="flex items-center justify-between gap-2 text-xs text-purple-300/75">
-            <span>${item.date}</span>
-            <button type="button" data-del-hist="${hIdx}" class="text-rose-300 hover:text-rose-200">ลบ</button>
+      list.innerHTML = state.history.map((item, hIdx) => {
+        const cardCount = (item.cards || []).length;
+        return `
+          <div data-open-hist="${hIdx}" role="button" tabindex="0" class="rounded-xl bg-slate-950/85 hover:bg-purple-950/50 border border-purple-500/30 hover:border-amber-400/50 p-3.5 flex items-center justify-between gap-3 cursor-pointer transition">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="text-sm font-bold text-amber-300 truncate">${item.question || 'คำถามทั่วไป'}</div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-purple-300/75">
+                <span>${item.date || ''}</span>
+                ${cardCount ? `<span>• ไพ่ ${cardCount} ใบ</span>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs text-amber-200/80">เปิดดู ›</span>
+              <button type="button" data-del-hist="${hIdx}" class="px-2.5 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/30 text-rose-300 text-xs">ลบ</button>
+            </div>
           </div>
-          <div class="text-sm font-bold text-amber-300">คำถาม: ${item.question}</div>
-          <div class="text-xs text-purple-200/85">ไพ่: ${(item.cards || []).map(c => c.name).join(' • ')}</div>
-          <div class="text-xs sm:text-sm text-purple-100 whitespace-pre-line border-t border-purple-500/20 pt-2">${item.prophecy}</div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+    }
+
+    function openHistoryDetail(hIdx) {
+      const item = state.history[hIdx];
+      if (!item) return;
+      const backImg = getCardBackSVG();
+      document.getElementById('histModalDate').textContent = item.date || '';
+      document.getElementById('histModalQuestion').textContent = item.question || 'คำถามทั่วไป';
+      document.getElementById('histModalProphecy').textContent = item.prophecy || '';
+      document.getElementById('btnCopyHistProphecy').setAttribute('data-hist-idx', String(hIdx));
+
+      const cardsWrap = document.getElementById('histModalCards');
+      const cards = item.cards || [];
+      if (!cards.length) {
+        cardsWrap.innerHTML = '<div class="col-span-full text-xs text-purple-300/70">ไม่มีข้อมูลไพ่ในรายการนี้</div>';
+      } else {
+        cardsWrap.innerHTML = cards.map((c, idx) => {
+          const matched = state.cards.find(sc => sc.name === c.name) || c;
+          const imgSrc = matched.imageData || backImg;
+          return `
+            <div class="rounded-xl overflow-hidden bg-slate-950 border border-amber-400/35 flex flex-col">
+              <div class="card-aspect w-full bg-indigo-950 overflow-hidden">
+                <img src="${imgSrc}" alt="${c.name}" class="w-full h-full object-cover" />
+              </div>
+              <div class="p-2 text-center">
+                <div class="text-[10px] text-amber-300/75">ใบที่ ${idx + 1}</div>
+                <div class="text-[11px] font-bold text-amber-200 leading-tight line-clamp-2">${c.name}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+
+    function closeHistoryDetail() {
+      document.getElementById('historyModal').classList.add('hidden');
     }
 
     function bindEvents() {
@@ -560,13 +635,34 @@
       });
 
       document.getElementById('historyList').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-del-hist]');
-        if (!btn) return;
-        const idx = parseInt(btn.getAttribute('data-del-hist'), 10);
-        if (Number.isNaN(idx)) return;
-        state.history.splice(idx, 1);
-        try { localStorage.setItem('dheva_oracle_history_v1', JSON.stringify(state.history)); } catch (err) {}
-        renderHistory();
+        const delBtn = e.target.closest('[data-del-hist]');
+        if (delBtn) {
+          e.stopPropagation();
+          const idx = parseInt(delBtn.getAttribute('data-del-hist'), 10);
+          if (Number.isNaN(idx)) return;
+          state.history.splice(idx, 1);
+          try { localStorage.setItem('dheva_oracle_history_v1', JSON.stringify(state.history)); } catch (err) {}
+          renderHistory();
+          return;
+        }
+        const row = e.target.closest('[data-open-hist]');
+        if (!row) return;
+        const hIdx = parseInt(row.getAttribute('data-open-hist'), 10);
+        if (!Number.isNaN(hIdx)) openHistoryDetail(hIdx);
+      });
+
+      document.getElementById('btnCloseHistTop').addEventListener('click', closeHistoryDetail);
+      document.getElementById('btnCloseHistBottom').addEventListener('click', closeHistoryDetail);
+      document.getElementById('btnCopyHistProphecy').addEventListener('click', async (e) => {
+        const hIdx = parseInt(e.currentTarget.getAttribute('data-hist-idx'), 10);
+        const item = state.history[hIdx];
+        if (!item || !item.prophecy) return;
+        try {
+          await navigator.clipboard.writeText(item.prophecy);
+          showToast('📋 คัดลอกคำทำนายแล้ว');
+        } catch (err) {
+          showToast('ไม่สามารถคัดลอกอัตโนมัติได้');
+        }
       });
     }
 
