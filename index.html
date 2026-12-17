@@ -51,7 +51,36 @@
     <section id="tab-reading" class="space-y-4">
       <div class="glass-panel gold-border rounded-2xl p-4 sm:p-5 gold-glow space-y-4">
         <div>
-          <label for="questionInput" class="block text-sm font-semibold text-amber-300 mb-1.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-amber-500/20">
+          <div>
+            <label for="apiKeyReadInp" class="block text-xs font-semibold text-amber-300 mb-1">
+              🔑 รหัส Gemini API Key
+            </label>
+            <div class="flex gap-2 items-center">
+              <input id="apiKeyReadInp" type="password" autocomplete="off" value="" placeholder="AIzaSy... (ไม่จำเป็นต้องใส่ก็ได้)" class="w-full rounded-xl bg-slate-950/90 border border-purple-500/35 focus:border-amber-400 focus:outline-none px-3 py-2 text-sm text-white placeholder-purple-300/40" />
+              <button type="button" id="btnSaveApiKey" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-bold text-xs whitespace-nowrap transition active:scale-95">
+                เซฟรหัส
+              </button>
+            </div>
+            <div id="apiSaveMsg" class="text-[11px] text-emerald-400 font-semibold mt-1 min-h-[16px]"></div>
+            <p class="text-[11px] text-purple-300/75 leading-snug">
+              * เว้นว่างได้ หากไม่ใส่ระบบจะสรุปคำพยากรณ์เบื้องต้นให้อัตโนมัติ
+            </p>
+          </div>
+
+          <div>
+            <label for="modelReadSel" class="block text-xs font-semibold text-amber-300 mb-1">
+              🤖 โมเดล AI (ตั้งแต่ 3.1 ขึ้นไป)
+            </label>
+            <select id="modelReadSel" class="w-full rounded-xl bg-slate-950/90 border border-purple-500/35 focus:border-amber-400 focus:outline-none px-3 py-2 text-sm text-amber-100">
+              <option value="gemini-3.1-flash-lite" selected>gemini-3.1-flash-lite</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="questionInput" class="block text-sm font-semibold text-amber-300 mb-1.5">
             🔮 ตั้งจิตอธิษฐานและพิมพ์คำถามของคุณ
           </label>
           <textarea id="questionInput" rows="2" placeholder="เช่น ความรักช่วงนี้จะเป็นอย่างไร, การงานที่คาดหวังจะสำเร็จไหม, สิ่งที่ติดขัดควรแก้ไขอย่างไร..." class="w-full rounded-xl bg-slate-950/85 border border-purple-500/35 focus:border-amber-400 focus:outline-none p-3 text-sm sm:text-base text-white placeholder-purple-300/40 resize-none"></textarea>
@@ -93,7 +122,7 @@
             ยกเลิก
           </button>
         </div>
-        <div id="faceDownGrid" class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2 max-h-[52vh] overflow-y-auto p-1"></div>
+        <div id="faceDownGrid" class="grid grid-cols-10 gap-1 sm:gap-1.5 max-h-[52vh] overflow-y-auto p-1"></div>
       </div>
 
       <!-- ไพ่ที่เปิดได้ + คำทำนาย -->
@@ -127,7 +156,21 @@
       </div>
     </section>
 
-    <!-- TAB 2: ประวัติ -->
+    <!-- TAB 2: แสดงไพ่ทั้งสำรับ -->
+    <section id="tab-deck" class="hidden space-y-4">
+      <div class="glass-panel gold-border rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <h2 class="text-amber-300 font-bold text-base sm:text-lg">🃏 แสดงไพ่ทั้งสำรับ</h2>
+            <p id="deckTabCountText" class="text-xs text-purple-300/80">แตะที่ไพ่เพื่ออ่านความหมายและรายละเอียด</p>
+          </div>
+          <input id="deckSearchInput" type="text" placeholder="ค้นหาชื่อไพ่หรือความหมาย..." class="w-full sm:w-64 rounded-xl bg-slate-950/85 border border-purple-500/35 focus:border-amber-400 focus:outline-none px-3 py-2 text-xs sm:text-sm text-white placeholder-purple-300/40" />
+        </div>
+        <div id="allDeckGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ประวัติ -->
     <section id="tab-history" class="hidden space-y-4">
       <div class="glass-panel gold-border rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex items-center justify-between gap-2">
@@ -196,10 +239,14 @@
 
   <!-- แถบนำทางด้านล่าง -->
   <nav class="fixed bottom-0 inset-x-0 z-40 glass-panel border-t border-amber-500/25 px-2 py-1.5">
-    <div class="max-w-xl mx-auto grid grid-cols-2 gap-1">
+    <div class="max-w-xl mx-auto grid grid-cols-3 gap-1">
       <button type="button" id="nav-reading" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-amber-500/20 text-amber-300 font-bold text-xs">
         <span class="text-lg">🔮</span>
         <span>ดูดวง</span>
+      </button>
+      <button type="button" id="nav-deck" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-purple-300/75 hover:text-amber-200 text-xs">
+        <span class="text-lg">🃏</span>
+        <span>แสดงไพ่ทั้งสำรับ</span>
       </button>
       <button type="button" id="nav-history" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-purple-300/75 hover:text-amber-200 text-xs">
         <span class="text-lg">📜</span>
@@ -248,22 +295,90 @@
 
     function switchTab(tab) {
       const rSec = document.getElementById('tab-reading');
+      const dSec = document.getElementById('tab-deck');
       const hSec = document.getElementById('tab-history');
       const nRead = document.getElementById('nav-reading');
+      const nDeck = document.getElementById('nav-deck');
       const nHist = document.getElementById('nav-history');
 
+      const inactiveCls = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-purple-300/75 hover:text-amber-200 text-xs';
+      const activeCls = 'flex flex-col items-center justify-center py-1.5 rounded-xl bg-amber-500/20 text-amber-300 font-bold text-xs';
+
+      rSec.classList.add('hidden');
+      dSec.classList.add('hidden');
+      hSec.classList.add('hidden');
+      nRead.className = inactiveCls;
+      nDeck.className = inactiveCls;
+      nHist.className = inactiveCls;
+
       if (tab === 'history') {
-        rSec.classList.add('hidden');
         hSec.classList.remove('hidden');
-        nHist.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl bg-amber-500/20 text-amber-300 font-bold text-xs';
-        nRead.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-purple-300/75 hover:text-amber-200 text-xs';
+        nHist.className = activeCls;
         renderHistory();
+      } else if (tab === 'deck') {
+        dSec.classList.remove('hidden');
+        nDeck.className = activeCls;
+        renderDeck();
       } else {
-        hSec.classList.add('hidden');
         rSec.classList.remove('hidden');
-        nRead.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl bg-amber-500/20 text-amber-300 font-bold text-xs';
-        nHist.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-purple-300/75 hover:text-amber-200 text-xs';
+        nRead.className = activeCls;
       }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openDeckCardDetail(cardIdx) {
+      const card = state.cards[cardIdx];
+      if (!card) return;
+      document.getElementById('modalCardTitle').textContent = card.name;
+      document.getElementById('modalCardPos').textContent = `ลำดับไพ่ในสำรับ: ใบที่ ${cardIdx + 1} / ${state.cards.length}`;
+      document.getElementById('modalCardMeaning').textContent = card.meaning || 'ไม่มีคำอธิบายเพิ่มเติม';
+      document.getElementById('cardModal').classList.remove('hidden');
+    }
+
+    function renderDeck() {
+      const grid = document.getElementById('allDeckGrid');
+      const countText = document.getElementById('deckTabCountText');
+      const q = ((document.getElementById('deckSearchInput') && document.getElementById('deckSearchInput').value) || '').trim().toLowerCase();
+
+      const items = state.cards
+        .map((card, idx) => ({ card, idx }))
+        .filter(({ card, idx }) => {
+          if (!q) return true;
+          const nameMatch = (card.name || '').toLowerCase().includes(q);
+          const meaningMatch = (card.meaning || '').toLowerCase().includes(q);
+          const numMatch = String(idx + 1).includes(q);
+          return nameMatch || meaningMatch || numMatch;
+        });
+
+      if (countText) {
+        countText.textContent = q
+          ? `แสดง ${items.length} จาก ${state.cards.length} ใบ • แตะที่ไพ่เพื่ออ่านความหมาย`
+          : `ทั้งหมด ${state.cards.length} ใบ • แตะที่ไพ่เพื่ออ่านความหมาย`;
+      }
+
+      if (!items.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-8 text-purple-300/60 text-sm">ไม่พบไพ่ที่ตรงกับคำค้นหา</div>';
+        return;
+      }
+
+      grid.innerHTML = items.map(({ card, idx }) => {
+        const imgSrc = card.imageData || getCardBackSVG();
+        return `
+          <button type="button" data-deck-idx="${idx}" class="drawn-card-btn rounded-xl bg-slate-950/90 hover:bg-purple-950/50 border border-amber-400/35 p-2 text-left transition active:scale-[0.99]">
+            <div class="drawn-card-img-wrap rounded-lg mb-2">
+              <img src="${imgSrc}" alt="${escapeHtml(card.name)}" class="drawn-card-img" loading="lazy" />
+            </div>
+            <div class="text-xs font-bold text-amber-200 line-clamp-2 leading-snug">${idx + 1}. ${escapeHtml(card.name)}</div>
+          </button>
+        `;
+      }).join('');
     }
 
     function getCardBackSVG() {
@@ -394,18 +509,140 @@
       }).join('');
     }
 
-    function runProphecyAndSave() {
+    const AI_CFG_KEY = 'dhevanaruemit_ai_cfg';
+    let sessionApiKey = '';
+    let savedModel = 'gemini-3.1-flash-lite';
+    let prophecyRunSeq = 0;
+
+    function initAiConfigUi() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(AI_CFG_KEY) || 'null');
+        if (cfg && cfg.model) savedModel = cfg.model;
+      } catch (e) {}
+
+      const apiKeyInp = document.getElementById('apiKeyReadInp');
+      const modelSel = document.getElementById('modelReadSel');
+      const apiSaveMsg = document.getElementById('apiSaveMsg');
+
+      if (modelSel) {
+        if ([...modelSel.options].some(o => o.value === savedModel)) {
+          modelSel.value = savedModel;
+        } else {
+          modelSel.value = 'gemini-3.1-flash-lite';
+          savedModel = 'gemini-3.1-flash-lite';
+        }
+      }
+
+      function persistAiCfg(showSavedText = false) {
+        sessionApiKey = (apiKeyInp && apiKeyInp.value || '').trim();
+        savedModel = (modelSel && modelSel.value) || 'gemini-3.1-flash-lite';
+        try {
+          localStorage.setItem(AI_CFG_KEY, JSON.stringify({ model: savedModel }));
+        } catch (e) {}
+        if (showSavedText && apiSaveMsg) {
+          apiSaveMsg.textContent = 'บันทึกแล้ว';
+        }
+      }
+
+      const btnSave = document.getElementById('btnSaveApiKey');
+      if (btnSave) {
+        btnSave.addEventListener('click', () => persistAiCfg(true));
+      }
+      if (apiKeyInp) {
+        apiKeyInp.addEventListener('input', () => {
+          sessionApiKey = apiKeyInp.value.trim();
+          if (apiSaveMsg) apiSaveMsg.textContent = '';
+        });
+      }
+      if (modelSel) {
+        modelSel.addEventListener('change', () => persistAiCfg(false));
+      }
+      return persistAiCfg;
+    }
+
+    const persistAiCfgFn = initAiConfigUi();
+
+    async function generateAiSummary(q, chosen, posLabels, fallbackText) {
+      if (typeof persistAiCfgFn === 'function') persistAiCfgFn(false);
+      const apiKeyInp = document.getElementById('apiKeyReadInp');
+      const key = ((apiKeyInp && apiKeyInp.value) || '').trim() || sessionApiKey;
+      const model = savedModel || 'gemini-3.1-flash-lite';
+      if (!key) return fallbackText;
+
+      const cardList = chosen.map((c, i) => {
+        const pos = (posLabels && posLabels[i]) ? ` (${posLabels[i]})` : '';
+        return `${i + 1}. ${c.name}${pos}: ${c.meaning || ''}`;
+      }).join('\n');
+
+      const systemRules = `คุณเป็นหมอดูประจำสำรับไพ่ "ไพ่เทวานฤมิต"
+กติกาการทำนาย:
+1. อ่านความหมายเชื่อมโยงตามลำดับไพ่ที่เปิดได้ และวิเคราะห์จากรูปหน้าไพ่ที่แนบมาประกอบด้วย
+2. ให้ความสำคัญกับทั้งเกณฑ์ให้คุณและเกณฑ์ให้โทษ/ข้อควรระวังของไพ่แต่ละใบ
+3. ตอบด้วยภาษาไทยที่สุภาพ อบอุ่น เข้าใจง่าย และเป็นระบบ
+4. ปิดท้ายด้วยคำแนะนำที่นำไปปรับใช้ได้จริง 1 ข้อ`;
+
+      const parts = [
+        {
+          text: `${systemRules}\n\nคำถาม: ${q}\nไพ่ที่เปิดได้:\n${cardList}`
+        }
+      ];
+
+      for (const c of chosen) {
+        const matched = (state.cards && state.cards.find(sc => sc.name === c.name)) || c;
+        const img = matched.imageData || c.imageData || '';
+        if (img && img.startsWith('data:image/')) {
+          const m = img.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+          if (m && m[1] !== 'image/svg+xml') {
+            parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
+          }
+        }
+      }
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+        if (!res.ok) return fallbackText;
+        const j = await res.json();
+        const txt = (((((j || {}).candidates || [])[0] || {}).content || {}).parts || [])
+          .map(p => (p && p.text) || '')
+          .join('')
+          .trim();
+        return txt ? '✨ คำพยากรณ์สรุปโดย AI (' + model + ')\n' + txt : fallbackText;
+      } catch (e) {
+        return fallbackText;
+      }
+    }
+
+    async function runProphecyAndSave() {
+      const seq = ++prophecyRunSeq;
       const posLabels = SPREAD_POSITIONS[state.reading.spread] || SPREAD_POSITIONS[5];
-      const text = buildProphecy(state.reading.question, state.reading.drawn, posLabels);
-      state.reading.prophecy = text;
-      document.getElementById('prophecyOutput').textContent = text;
+      const localText = buildProphecy(state.reading.question, state.reading.drawn, posLabels);
+      state.reading.prophecy = localText;
+      document.getElementById('prophecyOutput').textContent = localText;
+
+      const apiKeyInp = document.getElementById('apiKeyReadInp');
+      const hasKey = Boolean((((apiKeyInp && apiKeyInp.value) || '').trim() || sessionApiKey));
+
+      let finalText = localText;
+      if (hasKey) {
+        document.getElementById('prophecyOutput').textContent = localText + '\n\n⏳ กำลังให้ AI (' + savedModel + ') วิเคราะห์เพิ่มเติมจากหน้าไพ่...';
+        const aiText = await generateAiSummary(state.reading.question, state.reading.drawn, posLabels, localText);
+        if (seq !== prophecyRunSeq) return;
+        finalText = aiText;
+        state.reading.prophecy = finalText;
+        document.getElementById('prophecyOutput').textContent = finalText;
+      }
 
       state.history.unshift({
         id: Date.now(),
         date: new Date().toLocaleString('th-TH'),
         question: state.reading.question,
         cards: state.reading.drawn.map(c => ({ name: c.name, meaning: c.meaning })),
-        prophecy: text
+        prophecy: finalText
       });
       if (state.history.length > 50) state.history.pop();
       try { localStorage.setItem('dheva_oracle_history_v1', JSON.stringify(state.history)); } catch (e) {}
@@ -505,6 +742,7 @@
         };
         renderDrawnCards();
         runProphecyAndSave();
+        showToast('🌟 เปิดไพ่และคำทำนายเรียบร้อยแล้วครับ');
       }
     }
 
@@ -611,7 +849,21 @@
         }
       });
       document.getElementById('nav-reading').addEventListener('click', () => switchTab('reading'));
+      document.getElementById('nav-deck').addEventListener('click', () => switchTab('deck'));
       document.getElementById('nav-history').addEventListener('click', () => switchTab('history'));
+      const searchEl = document.getElementById('deckSearchInput');
+      if (searchEl) {
+        searchEl.addEventListener('input', renderDeck);
+      }
+      const deckGridEl = document.getElementById('allDeckGrid');
+      if (deckGridEl) {
+        deckGridEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-deck-idx]');
+          if (!btn) return;
+          const cardIdx = parseInt(btn.getAttribute('data-deck-idx'), 10);
+          if (!Number.isNaN(cardIdx)) openDeckCardDetail(cardIdx);
+        });
+      }
       document.getElementById('btnCloseModalTop').addEventListener('click', closeCardDetail);
       document.getElementById('btnCloseModalBottom').addEventListener('click', closeCardDetail);
       document.getElementById('btnClearHistory').addEventListener('click', () => {
@@ -716,41 +968,11 @@
     max-height: none !important;
     overflow: visible !important;
   }
-  #previewZoomOverlay {
-    position: fixed; inset: 0; background: rgba(6, 4, 14, 0.92);
-    display: none; align-items: center; justify-content: center;
-    z-index: 999999; padding: 16px;
-  }
-  #previewZoomOverlay.show { display: flex; }
-  #previewZoomBox {
-    background: #17122b; border: 1px solid rgba(251, 191, 36, 0.7);
-    border-radius: 14px; padding: 14px; max-width: 92vw; max-height: 92vh;
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
-  }
-  #previewZoomImg {
-    max-width: 85vw !important; max-height: 80vh !important;
-    width: auto !important; height: auto !important;
-    object-fit: cover !important; border-radius: 8px;
-  }
-  #previewZoomClose {
-    background: #f59e0b; color: #09090b; border: none; border-radius: 8px;
-    padding: 7px 18px; font-weight: 700; cursor: pointer;
-  }
 </style>
-<div id="previewZoomOverlay" role="dialog" aria-modal="true" aria-label="ดูหน้าไพ่เต็มใบ">
-  <div id="previewZoomBox">
-    <img id="previewZoomImg" src="" alt="หน้าไพ่ขยายเต็มใบ" />
-    <button id="previewZoomClose" type="button">ปิด (Esc)</button>
-  </div>
-</div>
 <script id="preview-all-words-fix-script">
 (function () {
-  const overlay = document.getElementById("previewZoomOverlay");
-  const zoomImg = document.getElementById("previewZoomImg");
-  const closeBtn = document.getElementById("previewZoomClose");
   function applyPreviewFit() {
     document.querySelectorAll("img").forEach(function (img) {
-      if (img.id === "previewZoomImg") return;
       img.style.setProperty("object-fit", "contain", "important");
       img.style.setProperty("max-height", "360px", "important");
       img.style.setProperty("max-width", "100%", "important");
@@ -759,32 +981,14 @@
       img.style.setProperty("margin", "0 auto", "important");
       img.style.setProperty("display", "block", "important");
       img.style.setProperty("background", "#0b0816", "important");
-      img.style.cursor = "zoom-in";
       var parent = img.parentElement;
-      if (parent && parent.id !== "previewZoomBox") {
+      if (parent) {
         parent.style.setProperty("height", "auto", "important");
         parent.style.setProperty("max-height", "none", "important");
         parent.style.setProperty("overflow", "visible", "important");
       }
     });
   }
-  function openZoom(src, alt) {
-    if (!src || !overlay || !zoomImg) return;
-    zoomImg.src = src;
-    zoomImg.alt = alt || "หน้าไพ่เต็มใบ";
-    overlay.classList.add("show");
-  }
-  function closeZoom() {
-    if (!overlay) return;
-    overlay.classList.remove("show");
-    if (zoomImg) zoomImg.src = "";
-  }
-  document.addEventListener("click", function (e) {
-    if (e.target === overlay || e.target === closeBtn) { closeZoom(); return; }
-    var img = e.target.closest("img");
-    if (img && img.id !== "previewZoomImg" && img.src) { openZoom(img.src, img.alt); }
-  });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeZoom(); });
   var observer = new MutationObserver(function () { applyPreviewFit(); });
   if (document.body) { applyPreviewFit(); observer.observe(document.body, { childList: true, subtree: true }); }
   else { window.addEventListener("DOMContentLoaded", function () { applyPreviewFit(); observer.observe(document.body, { childList: true, subtree: true }); }); }
