@@ -291,10 +291,10 @@
       <div id="shuffleDeckStage" class="shuffle-deck-stage"></div>
       <div class="space-y-1">
         <div id="shuffleOverlayTitle" class="font-mystic text-amber-300 font-bold text-lg">
-          กำลังสับไพ่เทวานฤมิต...
+          ตั้งจิตอธิษฐานถามคำถาม
         </div>
         <p id="shuffleOverlaySub" class="text-xs text-purple-200/80">
-          ตั้งจิตอธิษฐานถึงคำถามของคุณ
+          กำลังสับไพ่เทวานฤมิต
         </p>
       </div>
     </div>
@@ -711,7 +711,7 @@
       try { localStorage.setItem('dheva_oracle_history_v1', JSON.stringify(state.history)); } catch (e) {}
     }
 
-    function playShuffleAnimation(titleText, subText, durationMs = 1600) {
+    function playShuffleAnimation(titleText = 'ตั้งจิตอธิษฐานถามคำถาม', subText = 'กำลังสับไพ่เทวานฤมิต', durationMs = 7000) {
       return new Promise((resolve) => {
         const overlay = document.getElementById('shuffleOverlay');
         const stage = document.getElementById('shuffleDeckStage');
@@ -750,7 +750,7 @@
       state.manual.active = false;
       document.getElementById('manualPickArea').classList.add('hidden');
       document.getElementById('drawnCardsSection').classList.add('hidden');
-      await playShuffleAnimation('✨ กำลังสับไพ่เทวานฤมิต...', 'ตั้งจิตอธิษฐานและรอรับคำพยากรณ์', 1600);
+      await playShuffleAnimation('ตั้งจิตอธิษฐานถามคำถาม', 'กำลังสับไพ่เทวานฤมิต', 7000);
 
       const spreadCount = parseInt(document.getElementById('spreadSelect').value, 10) || 5;
       const question = (document.getElementById('questionInput').value || '').trim() || 'ดวงชะตาและแนวทางชีวิตโดยรวมในช่วงนี้';
@@ -797,7 +797,7 @@
       }
       document.getElementById('drawnCardsSection').classList.add('hidden');
       document.getElementById('manualPickArea').classList.add('hidden');
-      await playShuffleAnimation('🔀 กำลังสับและคลี่ไพ่...', 'เตรียมแตะเลือกไพ่ที่ดึงดูดใจคุณ', 1500);
+      await playShuffleAnimation('ตั้งจิตอธิษฐานถามคำถาม', 'กำลังสับไพ่เทวานฤมิต', 7000);
       state.manual = {
         active: true,
         deck: shuffleCards(state.cards),
