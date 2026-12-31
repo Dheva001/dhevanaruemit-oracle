@@ -256,7 +256,7 @@
     <div class="panel" style="width:100%;max-width:320px;text-align:center;padding:24px 20px;">
       <div id="shuffleDeckStage" class="shuffle-deck-stage"></div>
       <div id="shuffleOverlayTitle" style="color:#fcd34d;font-weight:700;font-size:16px;margin-bottom:4px;">กำลังสับไพ่เทวานฤมิต...</div>
-      <div id="shuffleOverlaySub" style="color:#ddd6fe;font-size:12px;">ตั้งจิตอธิษฐานถึงคำถามของคุณ</div>
+      <div id="shuffleOverlaySub" style="color:#ddd6fe;font-size:13px;">ตั้งจิตอธิษฐานถามคำถาม</div>
     </div>
   </div>
 
@@ -532,16 +532,19 @@
           stage.innerHTML = classes
             .map((c) => '<div class="shuffle-card-anim ' + c + '">' + (backSrc ? '<img src="' + backSrc + '" alt="back"/>' : "") + "</div>")
             .join("");
+          const totalMs = durationMs || 7000;
           const tEl = document.getElementById("shuffleOverlayTitle");
           const sEl = document.getElementById("shuffleOverlaySub");
+          const cEl = document.getElementById("shuffleCountdown");
+          if (cEl) cEl.remove();
           if (tEl) tEl.textContent = titleText || "กำลังสับไพ่เทวานฤมิต...";
-          if (sEl) sEl.textContent = subText || "ตั้งจิตอธิษฐานถึงคำถามของคุณ";
+          if (sEl) sEl.textContent = subText || "ตั้งจิตอธิษฐานถามคำถาม";
           overlay.classList.remove("hidden");
           setTimeout(() => {
             overlay.classList.add("hidden");
             stage.innerHTML = "";
             resolve();
-          }, durationMs || 1400);
+          }, totalMs);
         });
       }
 
@@ -555,7 +558,7 @@
             if (ev.__shuffleDone) return;
             ev.preventDefault();
             ev.stopImmediatePropagation();
-            await playShuffleAnimation("กำลังสับไพ่เทวานฤมิต...", "กำลังสุ่มและเปิดไพ่ให้คุณ", 1400);
+            await playShuffleAnimation("กำลังสับไพ่เทวานฤมิต...", "ตั้งจิตอธิษฐานถามคำถาม", 7000);
             const nextEv = new MouseEvent("click", { bubbles: true, cancelable: true });
             nextEv.__shuffleDone = true;
             dBtn.dispatchEvent(nextEv);
@@ -567,7 +570,7 @@
             if (ev.__shuffleDone) return;
             ev.preventDefault();
             ev.stopImmediatePropagation();
-            await playShuffleAnimation("กำลังสับไพ่คว่ำหน้า...", "แตะเลือกไพ่ที่ดึงดูดใจคุณ", 1300);
+            await playShuffleAnimation("กำลังสับไพ่คว่ำหน้า...", "ตั้งจิตอธิษฐานถามคำถาม", 7000);
             const nextEv = new MouseEvent("click", { bubbles: true, cancelable: true });
             nextEv.__shuffleDone = true;
             pBtn.dispatchEvent(nextEv);
